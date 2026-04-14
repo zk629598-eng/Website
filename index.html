@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STUDENT - Student Exam Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f5f7fa; --bg2:#ffffff; --bg3:#eef1f6;
+  --card:#ffffff; --card2:#f0f4f8; --border:#dde3ed;
+  --accent:#2563eb; --accent2:#1d4ed8; --accent3:#16a34a;
+  --gold:#d97706; --red:#dc2626; --orange:#ea580c; --purple:#7c3aed;
+  --text:#1e293b; --text2:#475569; --text3:#94a3b8;
+  --glow:0 0 20px rgba(37,99,235,0.15); --glow2:0 0 40px rgba(37,99,235,0.08);
+  --parchment:#f8fafc; --ink:#1e293b; --forest:#16a34a;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Source Sans 3',sans-serif;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");opacity:.4}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+/* LOGIN */
+#loginScreen{background:linear-gradient(135deg,#e8f0fe 0%,#f0f7ff 40%,#e0ecff 100%);align-items:center;justify-content:center;padding:20px;position:relative}
+.login-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.particle{position:absolute;width:4px;height:4px;background:var(--accent);border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) translateX(0) rotate(0deg);opacity:0}10%{opacity:.4}90%{opacity:.15}100%{transform:translateY(-100px) translateX(60px) rotate(360deg);opacity:0}}
+.login-box{background:#ffffff;border:1px solid #c7d7f5;border-radius:24px;padding:40px 36px;width:100%;max-width:400px;position:relative;z-index:2;box-shadow:0 20px 60px rgba(37,99,235,0.1),0 4px 16px rgba(37,99,235,0.06)}
+.login-box::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:70%;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);border-radius:2px}
+.app-logo{text-align:center;margin-bottom:28px}
+.logo-icon{width:80px;height:80px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 8px 28px rgba(37,99,235,0.3);margin-bottom:14px}
+.app-logo h1{font-family:'Playfair Display',serif;font-size:32px;font-weight:800;letter-spacing:3px;color:var(--accent)}
+.app-logo p{font-size:11px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-top:5px;font-weight:500}
+.ka-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.2);border-radius:20px;padding:5px 14px;font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:22px;font-weight:600}
+.input-group{margin-bottom:16px}
+.input-group label{display:block;font-size:11px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.input-group input{width:100%;padding:14px 16px;background:#f8fafc;border:1.5px solid #dde3ed;border-radius:10px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:15px;outline:none;transition:.2s}
+.input-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.1);background:#fff}
+.input-group input::placeholder{color:var(--text3)}
+.btn-primary{width:100%;padding:15px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;border-radius:10px;color:#fff;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:.2s;box-shadow:0 4px 20px rgba(37,99,235,0.3);margin-top:8px}
+.btn-primary:active{transform:scale(.98)}
+.error-msg{background:rgba(220,38,38,0.07);border:1px solid rgba(220,38,38,0.25);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:12px;display:none}
+.error-msg.show{display:block}
+.success-msg{background:rgba(22,163,74,0.07);border:1px solid rgba(22,163,74,0.25);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent3);margin-bottom:12px;display:none}
+.success-msg.show{display:block}
+.login-footer{text-align:center;margin-top:18px;font-size:12px;color:var(--text3)}
+.login-footer span{color:var(--accent);cursor:pointer;text-decoration:underline}
+.loading-ring{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.dot-checking{background:var(--orange);animation:blink 1s infinite}
+.dot-ok{background:var(--accent3)}
+.dot-fail{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ADMIN LOGIN */
+#adminLoginScreen{background:linear-gradient(135deg,#fef2f2 0%,#fff0f0 50%,#fce7e7 100%);align-items:center;justify-content:center;padding:20px}
+
+/* TOP BAR */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fff;border-bottom:2px solid var(--border);flex-shrink:0;z-index:100;box-shadow:0 2px 8px rgba(37,99,235,0.06)}
+.top-bar .app-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--accent);letter-spacing:2px}
+.user-chip{display:flex;align-items:center;gap:8px;background:#f0f4ff;border:1px solid #c7d7f5;border-radius:20px;padding:6px 12px}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.logout-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:4px 8px}
+
+/* CONTENT */
+.scroll-view{flex:1;overflow-y:auto}
+.scroll-view::-webkit-scrollbar{width:4px}
+.scroll-view::-webkit-scrollbar-thumb{background:#c7d7f5;border-radius:2px}
+
+/* HOME */
+.home-hero{padding:24px 18px 16px}
+.welcome-text{font-size:13px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;font-weight:600}
+.welcome-name{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--text);margin:4px 0 20px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.stat-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px 12px;text-align:center;box-shadow:0 2px 8px rgba(37,99,235,0.05)}
+.stat-card .num{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--accent)}
+.stat-card .lbl{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.section-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--text3);text-transform:uppercase;padding:0 18px;margin-bottom:12px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 18px}
+.menu-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:18px 14px;cursor:pointer;transition:.15s;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(37,99,235,0.06)}
+.menu-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.1;transform:translate(20px,-20px)}
+.menu-card.cyan::after{background:var(--accent)}.menu-card.green::after{background:var(--accent3)}
+.menu-card.gold::after{background:var(--gold)}.menu-card.purple::after{background:var(--purple)}
+.menu-card.red::after{background:var(--red)}.menu-card.orange::after{background:var(--orange)}
+.menu-card:active{transform:scale(.96)}
+.menu-card .card-icon{font-size:26px;margin-bottom:10px}
+.menu-card .card-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;letter-spacing:1px;margin-bottom:3px}
+.menu-card .card-sub{font-size:11px;color:var(--text3)}
+.menu-card.cyan .card-title{color:var(--accent)}.menu-card.green .card-title{color:var(--accent3)}
+.menu-card.gold .card-title{color:var(--gold)}.menu-card.purple .card-title{color:var(--purple)}
+.menu-card.red .card-title{color:var(--red)}.menu-card.orange .card-title{color:var(--orange)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#fff;border-top:2px solid var(--border);display:flex;z-index:200;box-shadow:0 -2px 12px rgba(37,99,235,0.06)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:.2s;background:none;border:none;color:var(--text3)}
+.nav-item.active{color:var(--accent)}
+.nav-icon{font-size:20px}.nav-label{font-size:10px;letter-spacing:1px;font-family:'Source Sans 3',sans-serif}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#fff;border-bottom:2px solid var(--border);flex-shrink:0;box-shadow:0 2px 6px rgba(37,99,235,0.05)}
+.back-btn{background:#f0f4ff;border:1px solid #c7d7f5;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--accent);flex-shrink:0}
+.page-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;letter-spacing:1px;color:var(--accent)}
+
+/* FILTERS */
+.filter-row{display:flex;gap:8px;padding:14px 18px;overflow-x:auto;flex-shrink:0}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{white-space:nowrap;padding:7px 14px;background:#fff;border:1.5px solid var(--border);border-radius:20px;font-size:12px;color:var(--text2);cursor:pointer;transition:.2s;letter-spacing:1px}
+.filter-chip.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+
+/* QUESTION CARDS */
+.q-list{padding:0 18px}
+.q-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;transition:.15s;box-shadow:0 2px 8px rgba(37,99,235,0.04)}
+.q-card:active{transform:scale(.98)}
+.q-meta{display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+.q-badge{font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:20px;font-weight:700;text-transform:uppercase}
+.q-badge.tcs{background:rgba(0,212,255,0.12);color:var(--accent);border:1px solid rgba(0,212,255,0.3)}
+.q-badge.infosys{background:rgba(0,255,136,0.12);color:var(--accent3);border:1px solid rgba(0,255,136,0.3)}
+.q-badge.wipro{background:rgba(255,136,0,0.12);color:var(--orange);border:1px solid rgba(255,136,0,0.3)}
+.q-badge.cognizant{background:rgba(136,68,255,0.12);color:var(--purple);border:1px solid rgba(136,68,255,0.3)}
+.q-badge.deloitte{background:rgba(255,215,0,0.12);color:var(--gold);border:1px solid rgba(255,215,0,0.3)}
+.q-badge.accenture{background:rgba(255,68,68,0.12);color:var(--red);border:1px solid rgba(255,68,68,0.3)}
+.q-badge.capgemini,.q-badge.hcl,.q-badge.ibm,.q-badge.tech_mahindra{background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid var(--border)}
+.q-badge.year{background:rgba(255,255,255,0.04);color:var(--text3);border:1px solid var(--border)}
+.q-text{font-size:14px;color:var(--text);line-height:1.55}
+.q-expand{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none}
+.q-expand.open{display:block}
+.q-answer-label{font-size:10px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:6px}
+.q-answer{font-size:13px;color:var(--accent3);line-height:1.6}
+
+/* MOCK TEST LIST */
+.test-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 16px;margin:0 18px 14px;cursor:pointer;transition:.15s;box-shadow:0 2px 8px rgba(37,99,235,0.05)}
+.test-card:active{transform:scale(.98)}
+.test-card .test-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.test-card .test-info{display:flex;gap:14px;font-size:12px;color:var(--text3);flex-wrap:wrap}
+
+/* MCQ TEST SCREEN */
+#testScreen{background:var(--bg)}
+.test-progress-bar{height:4px;background:var(--border);flex-shrink:0}
+.test-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));transition:.3s}
+.test-question-area{flex:1;overflow-y:auto;padding:20px 18px}
+.q-number{font-size:11px;color:var(--text3);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
+.q-main-text{font-size:16px;line-height:1.65;color:var(--text);margin-bottom:24px;font-weight:500;font-family:'Source Sans 3',sans-serif}
+.options-list{display:flex;flex-direction:column;gap:10px}
+.option-btn{padding:14px 16px;background:#fff;border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:14px;text-align:left;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(37,99,235,0.05)}
+.option-letter{width:28px;height:28px;background:#f0f4ff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent);flex-shrink:0}
+.option-btn.selected{border-color:var(--accent);background:#eff6ff}
+.option-btn.selected .option-letter{background:var(--accent);color:#fff}
+.option-btn.correct{border-color:var(--accent3);background:#f0fdf4}
+.option-btn.correct .option-letter{background:var(--accent3);color:#fff}
+.option-btn.wrong{border-color:var(--red);background:#fff5f5}
+.option-btn.wrong .option-letter{background:var(--red);color:#fff}
+.test-footer{padding:16px 18px;border-top:1.5px solid var(--border);background:#fff;flex-shrink:0;display:flex;gap:10px;align-items:center}
+.btn-sec{flex:1;padding:13px;background:#f8fafc;border:1.5px solid var(--border);border-radius:10px;color:var(--text2);font-family:'Playfair Display',serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.btn-acc{flex:2;padding:13px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;border-radius:10px;color:#fff;font-family:'Playfair Display',serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.test-timer{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--accent);min-width:60px;text-align:right}
+.timer-warn{color:var(--red)!important;animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* RESULT */
+#resultScreen{background:var(--bg);overflow-y:auto;display:none;flex-direction:column}
+#resultScreen.active{display:flex}
+.result-hero{text-align:center;padding:36px 24px 20px}
+.score-ring{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative}
+.score-ring::before{content:'';position:absolute;inset:10px;background:#fff;border-radius:50%}
+.score-num{position:relative;z-index:1;font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:var(--text)}
+.result-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:6px}
+.result-sub{font-size:14px;color:var(--text3)}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 18px 20px}
+.rs-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 6px rgba(37,99,235,0.05)}
+.rs-card .rs-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
+.rs-card .rs-lbl{font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:2px}
+.rs-card.correct .rs-num{color:var(--accent3)}.rs-card.wrong .rs-num{color:var(--red)}.rs-card.skip .rs-num{color:var(--text3)}
+.review-list{padding:0 18px 16px}
+.review-item{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;border-left:4px solid var(--border);box-shadow:0 1px 6px rgba(37,99,235,0.04)}
+.review-item.ci{border-left-color:var(--accent3)}.review-item.wi{border-left-color:var(--red)}
+.review-q{font-size:14px;color:var(--text);margin-bottom:8px;line-height:1.5}
+.your-ans{font-size:12px;color:var(--red)}.correct-ans{font-size:12px;color:var(--accent3)}
+
+/* INTERVIEW */
+.interview-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;margin:0 18px 12px;cursor:pointer;transition:.15s;box-shadow:0 2px 6px rgba(37,99,235,0.04)}
+.interview-card:active{transform:scale(.98)}
+.interview-q{font-size:14px;color:var(--text);line-height:1.55;font-weight:500}
+.interview-tips{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none}
+.interview-tips.open{display:block}
+.tip-label{font-size:10px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+.tip-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* TEST TYPE GRID */
+.test-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 18px}
+.test-type-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 14px;cursor:pointer;transition:.15s;text-align:center;box-shadow:0 2px 8px rgba(37,99,235,0.05)}
+.test-type-card:active{transform:scale(.97)}
+.ttc-icon{font-size:30px;margin-bottom:10px}
+.ttc-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--accent);letter-spacing:1px}
+.ttc-count{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* PROFILE */
+.profile-hero{padding:30px 18px 20px;text-align:center}
+.profile-avatar{width:80px;height:80px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:#fff;margin-bottom:12px;box-shadow:0 0 30px rgba(37,99,235,0.2)}
+.profile-name{font-family:'Playfair Display',serif;font-size:24px;font-weight:700}
+.profile-role{font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-top:4px}
+.profile-list{padding:0 18px}
+.profile-item{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:0 1px 6px rgba(37,99,235,0.04)}
+.pi-icon{width:40px;height:40px;background:#f0f4ff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pi-title{font-size:14px;font-weight:600;color:var(--text)}.pi-sub{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* ADMIN */
+#adminScreen{background:var(--bg)}
+.admin-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.25);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--red);letter-spacing:2px;font-weight:700;margin-bottom:6px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px 18px}
+.admin-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:18px 14px;cursor:pointer;transition:.15s;box-shadow:0 2px 8px rgba(37,99,235,0.05)}
+.admin-card:active{transform:scale(.97)}
+.ac-icon{font-size:28px;margin-bottom:10px}
+.ac-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--accent);letter-spacing:1px}
+.ac-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* FORMS */
+.form-group{margin-bottom:16px;padding:0 18px}
+.form-group label{display:block;font-size:11px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin-bottom:8px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 14px;background:#f8fafc;border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:14px;outline:none;transition:.2s}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);background:#fff}
+.form-group select option{background:#fff}
+.btn-submit{margin:0 18px 20px;width:calc(100% - 36px);padding:14px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;border-radius:10px;color:#fff;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;letter-spacing:2px;cursor:pointer}
+
+/* ADMIN LIST */
+.admin-list{padding:0 18px}
+.admin-item{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(37,99,235,0.04)}
+.ai-title{font-size:14px;color:var(--text);font-weight:500}
+.ai-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.del-btn{background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.25);border-radius:8px;padding:7px 10px;color:var(--red);cursor:pointer;font-size:14px}
+
+/* KEY AUTH STATUS BOX */
+.ka-status-box{margin:0 18px 16px;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(37,99,235,0.04)}
+.ka-status-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ka-status-row:last-child{margin-bottom:0}
+.ka-status-label{font-size:12px;color:var(--text3);letter-spacing:1px}
+.ka-status-val{font-size:12px;font-weight:600}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--text);z-index:9000;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(37,99,235,0.12)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(22,163,74,0.4);color:var(--accent3)}
+.toast.error{border-color:rgba(220,38,38,0.4);color:var(--red)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:5000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(37,99,235,0.12)}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--accent);margin-bottom:10px}
+.modal-btns{display:flex;gap:10px;margin-top:20px}
+.modal-btns button{flex:1;padding:12px;border-radius:10px;font-family:'Playfair Display',serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.modal-cancel{background:#f8fafc;border:1.5px solid var(--border);color:var(--text2)}
+.modal-confirm{background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     LOGIN SCREEN (KeyAuth only)
+══════════════════════════════════ -->
+<div class="screen active" id="loginScreen">
+  <div class="login-particles" id="particles"></div>
+  <div class="login-box">
+    <div class="app-logo">
+      <div class="logo-icon">📚</div>
+      <h1>STUDENT</h1>
+      <p>Student Exam Preparation Platform</p>
+    </div>
+    
+    <div id="loginError" class="error-msg"></div>
+    <div id="loginSuccess" class="success-msg"></div>
+    <div class="input-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter your username" autocomplete="off" autocapitalize="none">
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password">
+    </div>
+    <button class="btn-primary" onclick="doLogin()" id="loginBtn">LOGIN</button>
+    <div class="login-footer">Admin? <span onclick="showAdminLogin()">Access Admin Panel →</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     ADMIN LOGIN SCREEN
+══════════════════════════════════ -->
+<div class="screen" id="adminLoginScreen">
+  <div class="login-particles"></div>
+  <div style="margin:auto;width:100%;max-width:390px;padding:20px;display:flex;align-items:center;justify-content:center;min-height:100vh">
+    <div class="login-box" style="border-color:rgba(255,68,68,0.3)">
+      <div class="app-logo">
+        <div class="logo-icon" style="background:linear-gradient(135deg,var(--red),var(--purple))">🔐</div>
+        <h1 style="color:var(--red)">ADMIN</h1>
+        <p>Restricted Access</p>
+      </div>
+      <div id="adminLoginError" class="error-msg"></div>
+      <div class="input-group">
+        <label>Admin Key</label>
+        <input type="password" id="adminLicenseKey" placeholder="Enter admin key" autocomplete="off">
+      </div>
+      <button class="btn-primary" style="background:linear-gradient(135deg,var(--red),var(--purple))" onclick="doAdminLogin()" id="adminLoginBtn">ACCESS PANEL</button>
+      <div class="login-footer"><span onclick="showScreen('loginScreen')">← Back to Login</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MAIN APP
+══════════════════════════════════ -->
+<div class="screen" id="appScreen">
+  <div class="top-bar">
+    <div class="app-name">STUDENT</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="user-chip">
+        <div class="avatar" id="userAvatar">U</div>
+        <span id="userNameDisplay" style="font-size:13px;font-weight:600;color:var(--text2)">User</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">⏻</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="scroll-view" id="pageHome" style="padding-bottom:80px">
+    <div class="home-hero">
+      <div class="welcome-text">WELCOME BACK</div>
+      <div class="welcome-name" id="welcomeName">Student</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="num" id="statTests">0</div><div class="lbl">Tests</div></div>
+        <div class="stat-card"><div class="num" id="statScore">0%</div><div class="lbl">Avg Score</div></div>
+        <div class="stat-card"><div class="num" id="statBest">0%</div><div class="lbl">Best</div></div>
+      </div>
+    </div>
+    <div class="section-title">PRACTICE MODULES</div>
+    <div class="menu-grid">
+      <div class="menu-card cyan" onclick="openPage('pagePYQ')"><div class="card-icon">📋</div><div class="card-title">PREV YEAR Q</div><div class="card-sub">TCS, Wipro, Infosys…</div></div>
+      <div class="menu-card green" onclick="openPage('pageMock')"><div class="card-icon">🎯</div><div class="card-title">MOCK TEST</div><div class="card-sub">MCQ format exams</div></div>
+      <div class="menu-card gold" onclick="openPage('pageInterview')"><div class="card-icon">💼</div><div class="card-title">INTERVIEW Q</div><div class="card-sub">HR round questions</div></div>
+      <div class="menu-card purple" onclick="openPage('pagePersonal')"><div class="card-icon">🧑</div><div class="card-title">PERSONAL INT.</div><div class="card-sub">Personal interview</div></div>
+      <div class="menu-card red" onclick="openPage('pageEnglish')"><div class="card-icon">📝</div><div class="card-title">ENGLISH TEST</div><div class="card-sub">Grammar & vocab</div></div>
+      <div class="menu-card orange" onclick="openPage('pageQuant')"><div class="card-icon">🔢</div><div class="card-title">QUANT TEST</div><div class="card-sub">Aptitude & math</div></div>
+      <div class="menu-card cyan" onclick="openPage('pageReasoning')"><div class="card-icon">🧠</div><div class="card-title">REASONING</div><div class="card-sub">Logical reasoning</div></div>
+      <div class="menu-card gold" onclick="openPage('pageSelected')"><div class="card-icon">⭐</div><div class="card-title">SELECTED Q</div><div class="card-sub">Curated high-imp. Q</div></div>
+      <div class="menu-card purple" onclick="openPage('pageHistory')"><div class="card-icon">📜</div><div class="card-title">HISTORY</div><div class="card-sub">Your activity log</div></div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+
+  <!-- PYQ PAGE -->
+  <div class="scroll-view" id="pagePYQ" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">PREVIOUS YEAR Q</div></div>
+    <div class="filter-row" id="pyqFilters">
+      <div class="filter-chip active" onclick="filterPYQ('all',this)">All</div>
+      <div class="filter-chip" onclick="filterPYQ('tcs',this)">TCS</div>
+      <div class="filter-chip" onclick="filterPYQ('infosys',this)">Infosys</div>
+      <div class="filter-chip" onclick="filterPYQ('wipro',this)">Wipro</div>
+      <div class="filter-chip" onclick="filterPYQ('cognizant',this)">Cognizant</div>
+      <div class="filter-chip" onclick="filterPYQ('deloitte',this)">Deloitte</div>
+      <div class="filter-chip" onclick="filterPYQ('accenture',this)">Accenture</div>
+    </div>
+    <div class="q-list" id="pyqList"></div>
+  </div>
+
+  <!-- MOCK PAGE -->
+  <div class="scroll-view" id="pageMock" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">MOCK TESTS</div></div>
+    <div style="padding:14px 18px 6px;font-size:12px;color:var(--text3)">Select a test. Results & correct answers shown after submit.</div>
+    <div id="mockTestList"></div>
+  </div>
+
+  <!-- INTERVIEW PAGE -->
+  <div class="scroll-view" id="pageInterview" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">INTERVIEW Q</div></div>
+    <div class="filter-row">
+      <div class="filter-chip active" onclick="filterInterview('interview_hr',this)">HR Round</div>
+      <div class="filter-chip" onclick="filterInterview('interview_tech',this)">Technical</div>
+      <div class="filter-chip" onclick="filterInterview('interview_behavioral',this)">Behavioral</div>
+    </div>
+    <div id="interviewList"></div>
+  </div>
+
+  <!-- PERSONAL PAGE -->
+  <div class="scroll-view" id="pagePersonal" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">PERSONAL INTERVIEW</div></div>
+    <div style="height:14px"></div>
+    <div id="personalList"></div>
+  </div>
+
+  <!-- ENGLISH PAGE -->
+  <div class="scroll-view" id="pageEnglish" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">ENGLISH TEST</div></div>
+    <div style="padding:16px 18px 12px;font-size:13px;color:var(--text3)">Choose a category:</div>
+    <div class="test-type-grid">
+      <div class="test-type-card" onclick="startSpecialTest('english_grammar','Grammar Test')"><div class="ttc-icon">📖</div><div class="ttc-title">GRAMMAR</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('english_vocab','Vocabulary Test')"><div class="ttc-icon">🔤</div><div class="ttc-title">VOCABULARY</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('english_fill','Fill in the Blanks')"><div class="ttc-icon">✏️</div><div class="ttc-title">FILL BLANKS</div><div class="ttc-count">6 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('english_error','Error Detection')"><div class="ttc-icon">🔍</div><div class="ttc-title">ERROR DETECT</div><div class="ttc-count">6 Questions</div></div>
+    </div>
+  </div>
+
+  <!-- QUANT PAGE -->
+  <div class="scroll-view" id="pageQuant" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">QUANTITATIVE APTITUDE</div></div>
+    <div style="padding:16px 18px 12px;font-size:13px;color:var(--text3)">Choose a topic:</div>
+    <div class="test-type-grid">
+      <div class="test-type-card" onclick="startSpecialTest('quant_percent','Percentage Test')"><div class="ttc-icon">💯</div><div class="ttc-title">PERCENTAGE</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('quant_profit','Profit & Loss')"><div class="ttc-icon">📊</div><div class="ttc-title">PROFIT & LOSS</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('quant_time','Time & Work')"><div class="ttc-icon">⏱️</div><div class="ttc-title">TIME & WORK</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('quant_speed','Speed & Distance')"><div class="ttc-icon">🚆</div><div class="ttc-title">SPEED & DIST.</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('quant_number','Number System')"><div class="ttc-icon">🔢</div><div class="ttc-title">NUMBER SYS.</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('quant_average','Average')"><div class="ttc-icon">📉</div><div class="ttc-title">AVERAGE</div><div class="ttc-count">6 Questions</div></div>
+    </div>
+  </div>
+
+  <!-- REASONING PAGE -->
+  <div class="scroll-view" id="pageReasoning" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">REASONING</div></div>
+    <div style="padding:16px 18px 12px;font-size:13px;color:var(--text3)">Choose a topic:</div>
+    <div class="test-type-grid">
+      <div class="test-type-card" onclick="startSpecialTest('reasoning_series','Number Series')"><div class="ttc-icon">🔗</div><div class="ttc-title">SERIES</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('reasoning_coding','Coding-Decoding')"><div class="ttc-icon">🔐</div><div class="ttc-title">CODING</div><div class="ttc-count">8 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('reasoning_direction','Direction Sense')"><div class="ttc-icon">🧭</div><div class="ttc-title">DIRECTION</div><div class="ttc-count">6 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('reasoning_blood','Blood Relations')"><div class="ttc-icon">👨‍👩‍👧</div><div class="ttc-title">BLOOD REL.</div><div class="ttc-count">6 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('reasoning_syllogism','Syllogism')"><div class="ttc-icon">🔄</div><div class="ttc-title">SYLLOGISM</div><div class="ttc-count">6 Questions</div></div>
+      <div class="test-type-card" onclick="startSpecialTest('reasoning_analogy','Analogy')"><div class="ttc-icon">🧩</div><div class="ttc-title">ANALOGY</div><div class="ttc-count">6 Questions</div></div>
+    </div>
+  </div>
+
+  <!-- SELECTED PAGE -->
+  <div class="scroll-view" id="pageSelected" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">SELECTED QUESTIONS</div></div>
+    <div style="padding:10px 18px;font-size:12px;color:var(--gold)">⭐ Curated high-importance questions for top IT companies</div>
+    <div class="q-list" id="selectedList"></div>
+  </div>
+
+  <!-- HISTORY PAGE -->
+  <div class="scroll-view" id="pageHistory" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">MY ACTIVITY</div></div>
+    <div style="padding:10px 18px 6px;font-size:12px;color:var(--text3)">Your recent test activity and results</div>
+    <div id="historyList" style="padding:0 18px"></div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div class="scroll-view" id="pageProfile" style="display:none;flex-direction:column;padding-bottom:80px">
+    <div class="page-header"><div class="back-btn" onclick="goHome()">←</div><div class="page-title">PROFILE</div></div>
+    <div class="profile-hero">
+      <div class="profile-avatar" id="profileAvatar">U</div>
+      <div class="profile-name" id="profileName">User</div>
+      <div class="profile-role">STUDENT — KEYAUTH VERIFIED</div>
+    </div>
+    <div class="profile-list">
+      <div class="profile-item"><div class="pi-icon">📊</div><div><div class="pi-title">Tests Completed</div><div class="pi-sub" id="profileTests">0</div></div></div>
+      <div class="profile-item"><div class="pi-icon">🏆</div><div><div class="pi-title">Best Score</div><div class="pi-sub" id="profileBest">—</div></div></div>
+      <div class="profile-item"><div class="pi-icon">📈</div><div><div class="pi-title">Average Score</div><div class="pi-sub" id="profileAvg">—</div></div></div>
+      <div class="profile-item" onclick="doLogout()"><div class="pi-icon">⏻</div><div><div class="pi-title" style="color:var(--red)">Logout</div><div class="pi-sub">Sign out of account</div></div></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="navTo('home',this)"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></button>
+    <button class="nav-item" onclick="navTo('mock',this)"><div class="nav-icon">🎯</div><div class="nav-label">TESTS</div></button>
+    <button class="nav-item" onclick="navTo('pyq',this)"><div class="nav-icon">📋</div><div class="nav-label">PYQ</div></button>
+    <button class="nav-item" onclick="navTo('history',this)"><div class="nav-icon">📜</div><div class="nav-label">HISTORY</div></button>
+    <button class="nav-item" onclick="navTo('profile',this)"><div class="nav-icon">👤</div><div class="nav-label">PROFILE</div></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     TEST SCREEN
+══════════════════════════════════ -->
+<div class="screen" id="testScreen">
+  <div class="top-bar">
+    <div class="app-name" id="testTitle" style="font-size:16px;letter-spacing:1px">MOCK TEST</div>
+    <div class="test-timer" id="testTimer">30:00</div>
+  </div>
+  <div class="test-progress-bar"><div class="test-progress-fill" id="testProgress" style="width:0%"></div></div>
+  <div class="test-question-area" id="testQuestionArea">
+    <div class="q-number" id="qNumber">Q1 OF 10</div>
+    <div class="q-main-text" id="qText"></div>
+    <div class="options-list" id="optionsList"></div>
+  </div>
+  <div class="test-footer">
+    <button class="btn-sec" onclick="prevQ()">◀ PREV</button>
+    <button class="btn-acc" id="nextBtn" onclick="nextOrSubmit()">NEXT ▶</button>
+    <div class="test-timer" id="testTimerBottom" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     RESULT SCREEN
+══════════════════════════════════ -->
+<div class="screen" id="resultScreen">
+  <div style="overflow-y:auto;flex:1;padding-bottom:20px">
+    <div class="result-hero">
+      <div class="score-ring" id="scoreRing"><div class="score-num" id="scorePercent">0%</div></div>
+      <div class="result-title" id="resultTitle">TEST COMPLETE</div>
+      <div class="result-sub" id="resultSub">See your results below</div>
+    </div>
+    <div class="result-stats">
+      <div class="rs-card correct"><div class="rs-num" id="rsCorrect">0</div><div class="rs-lbl">Correct</div></div>
+      <div class="rs-card wrong"><div class="rs-num" id="rsWrong">0</div><div class="rs-lbl">Wrong</div></div>
+      <div class="rs-card skip"><div class="rs-num" id="rsSkip">0</div><div class="rs-lbl">Skipped</div></div>
+    </div>
+    <div class="review-list" id="reviewList"></div>
+    <div style="padding:0 18px;display:flex;gap:10px">
+      <button class="btn-sec" style="flex:1;padding:14px" onclick="goHome()">🏠 HOME</button>
+      <button class="btn-acc" style="flex:2;padding:14px" onclick="retakeTest()">🔄 RETAKE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     ADMIN SCREEN
+══════════════════════════════════ -->
+<div class="screen" id="adminScreen">
+  <div class="top-bar" style="background:linear-gradient(135deg,rgba(255,68,68,0.08),var(--bg2))">
+    <div class="app-name" style="color:var(--red)">ADMIN</div>
+    <button onclick="adminLogout()" style="background:rgba(255,68,68,0.1);border:1px solid rgba(255,68,68,0.3);border-radius:8px;padding:6px 12px;color:var(--red);cursor:pointer;font-size:12px;font-family:'Source Sans 3',sans-serif;font-weight:700;letter-spacing:1px">LOGOUT</button>
+  </div>
+  <div class="scroll-view">
+    <div style="padding:16px 18px 10px;background:linear-gradient(135deg,rgba(255,68,68,0.06),transparent);border-bottom:1px solid var(--border)">
+      <div class="admin-badge">🔐 ADMIN ACCESS</div>
+      <div style="font-size:13px;color:var(--text3)">Manage questions, tests and student accounts</div>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-card" onclick="openAdminSub('adminAddQ')"><div class="ac-icon">➕</div><div class="ac-title">ADD QUESTION</div><div class="ac-sub">PYQ, Interview, Selected</div></div>
+      <div class="admin-card" onclick="openAdminSub('adminManageQ')"><div class="ac-icon">📋</div><div class="ac-title">MANAGE Q</div><div class="ac-sub">View & delete questions</div></div>
+      <div class="admin-card" onclick="openAdminSub('adminAddTest')"><div class="ac-icon">🎯</div><div class="ac-title">CREATE TEST</div><div class="ac-sub">Build MCQ mock tests</div></div>
+      <div class="admin-card" onclick="openAdminSub('adminManageTests')"><div class="ac-icon">📊</div><div class="ac-title">MANAGE TESTS</div><div class="ac-sub">View & delete tests</div></div>
+      <div class="admin-card" onclick="openAdminSub('adminUsers')"><div class="ac-icon">👤</div><div class="ac-title">CREATE USER</div><div class="ac-sub">Add single-device student</div></div>
+      <div class="admin-card" onclick="openAdminSub('adminViewUsers')"><div class="ac-icon">👥</div><div class="ac-title">MANAGE USERS</div><div class="ac-sub">View, reset HWID, delete</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN: CREATE USER (local, single-device HWID) -->
+<div class="screen" id="adminUsers">
+  <div class="page-header"><div class="back-btn" onclick="showScreen('adminScreen')">←</div><div class="page-title">CREATE USER</div></div>
+  <div class="scroll-view">
+    <div style="height:14px"></div>
+    <div style="margin:0 18px 16px;background:rgba(37,99,235,0.06);border:1px solid rgba(37,99,235,0.2);border-radius:12px;padding:14px">
+      <div style="font-size:12px;color:var(--accent);letter-spacing:1px;margin-bottom:6px">ℹ️ SINGLE DEVICE LOCK</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7">Each user account is locked to <b>one device</b>. HWID is captured on first login. Admin can reset HWID from Manage Users if the student changes device.</div>
+    </div>
+    <div id="adminUserError" class="error-msg" style="margin:0 18px 12px"></div>
+    <div id="adminUserSuccess" class="success-msg" style="margin:0 18px 12px"></div>
+    <div class="form-group"><label>Username</label><input type="text" id="newUserName" placeholder="Student username" autocapitalize="none" autocomplete="off"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="newUserPass" placeholder="Password for student"></div>
+    <div class="form-group"><label>Confirm Password</label><input type="password" id="newUserPass2" placeholder="Confirm password"></div>
+    <button class="btn-submit" onclick="adminCreateUser()">CREATE USER</button>
+  </div>
+</div>
+
+<!-- ADMIN: MANAGE USERS -->
+<div class="screen" id="adminViewUsers">
+  <div class="page-header"><div class="back-btn" onclick="showScreen('adminScreen')">←</div><div class="page-title">MANAGE USERS</div></div>
+  <div class="scroll-view"><div class="admin-list" id="adminUserList" style="padding-top:14px"></div></div>
+</div>
+
+<!-- ADMIN: ADD QUESTION -->
+<div class="screen" id="adminAddQ">
+  <div class="page-header"><div class="back-btn" onclick="showScreen('adminScreen')">←</div><div class="page-title">ADD QUESTION</div></div>
+  <div class="scroll-view">
+    <div style="height:14px"></div>
+    <div class="form-group"><label>Question Type</label>
+      <select id="addQ_type" onchange="toggleQTypeFields()">
+        <option value="pyq">Previous Year Q (PYQ)</option>
+        <option value="selected">Selected Question</option>
+        <option value="interview_hr">Interview — HR Round</option>
+        <option value="interview_tech">Interview — Technical</option>
+        <option value="interview_behavioral">Interview — Behavioral</option>
+        <option value="personal">Personal Interview</option>
+      </select>
+    </div>
+    <div id="addQ_companyGroup" class="form-group"><label>Company</label>
+      <select id="addQ_company">
+        <option value="tcs">TCS</option><option value="infosys">Infosys</option>
+        <option value="wipro">Wipro</option><option value="cognizant">Cognizant</option>
+        <option value="deloitte">Deloitte</option><option value="accenture">Accenture</option>
+        <option value="capgemini">Capgemini</option><option value="hcl">HCL</option>
+        <option value="tech_mahindra">Tech Mahindra</option><option value="ibm">IBM</option>
+      </select>
+    </div>
+    <div id="addQ_yearGroup" class="form-group"><label>Year</label>
+      <select id="addQ_year">
+        <option value="2024">2024</option><option value="2023">2023</option>
+        <option value="2022">2022</option><option value="2021">2021</option>
+        <option value="2020">2020</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Question Text</label><textarea id="addQ_text" placeholder="Enter the question..."></textarea></div>
+    <div class="form-group"><label>Answer / Tips</label><textarea id="addQ_answer" placeholder="Enter detailed answer or tips..."></textarea></div>
+    <div class="form-group"><label>Tag (optional)</label><input type="text" id="addQ_tag" placeholder="e.g. Aptitude, HR, Technical"></div>
+    <button class="btn-submit" onclick="addQuestion()">ADD QUESTION</button>
+  </div>
+</div>
+
+<!-- ADMIN: MANAGE Q -->
+<div class="screen" id="adminManageQ">
+  <div class="page-header"><div class="back-btn" onclick="showScreen('adminScreen')">←</div><div class="page-title">MANAGE QUESTIONS</div></div>
+  <div class="scroll-view"><div class="admin-list" id="adminQList" style="padding-top:14px"></div></div>
+</div>
+
+<!-- ADMIN: ADD TEST -->
+<div class="screen" id="adminAddTest">
+  <div class="page-header"><div class="back-btn" onclick="showScreen('adminScreen')">←</div><div class="page-title">CREATE TEST</div></div>
+  <div class="scroll-view">
+    <div style="height:14px"></div>
+    <div class="form-group"><label>Test Name</label><input type="text" id="addTest_name" placeholder="e.g. TCS Full Mock 2024"></div>
+    <div class="form-group"><label>Category</label>
+      <select id="addTest_cat">
+        <option value="general">General Aptitude</option><option value="tcs">TCS Pattern</option>
+        <option value="infosys">Infosys Pattern</option><option value="wipro">Wipro Pattern</option>
+        <option value="cognizant">Cognizant Pattern</option><option value="english">English</option>
+        <option value="quant">Quantitative</option><option value="reasoning">Reasoning</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Duration (minutes)</label><input type="number" id="addTest_dur" value="30" min="5" max="180"></div>
+    <div style="padding:0 18px;margin-bottom:16px">
+      <div style="font-size:11px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:12px">MCQ QUESTIONS</div>
+      <div id="testQBuilder"></div>
+      <button onclick="addTQ()" style="width:100%;padding:12px;background:var(--card);border:2px dashed var(--border);border-radius:10px;color:var(--accent);font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:1px;margin-top:4px">+ ADD QUESTION</button>
+    </div>
+    <button class="btn-submit" onclick="createTest()">CREATE TEST</button>
+  </div>
+</div>
+
+<!-- ADMIN: MANAGE TESTS -->
+<div class="screen" id="adminManageTests">
+  <div class="page-header"><div class="back-btn" onclick="showScreen('adminScreen')">←</div><div class="page-title">MANAGE TESTS</div></div>
+  <div class="scroll-view"><div class="admin-list" id="adminTestList" style="padding-top:14px"></div></div>
+</div>
+
+
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Confirm Action</div>
+    <div id="modalMsg" style="font-size:14px;color:var(--text2);line-height:1.5"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">CANCEL</button>
+      <button class="modal-confirm" id="modalConfirmBtn">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// LOCAL DB HELPERS
+// ════════════════════════════════════════════════════════
+const DB = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+
+// ════════════════════════════════════════════════════════
+// HWID — stable device fingerprint
+// ════════════════════════════════════════════════════════
+function getHWID() {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    const glInfo = gl ? (gl.getParameter(gl.RENDERER) + gl.getParameter(gl.VENDOR)) : '';
+    const raw = [
+      navigator.userAgent, navigator.language,
+      screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+      new Date().getTimezoneOffset(),
+      navigator.hardwareConcurrency || '',
+      navigator.platform || '', glInfo
+    ].join('|');
+    let h = 5381;
+    for (let i = 0; i < raw.length; i++) { h = ((h << 5) + h) ^ raw.charCodeAt(i); h = h >>> 0; }
+    let h2 = 31337;
+    for (let i = raw.length - 1; i >= 0; i--) { h2 = ((h2 << 3) + h2) ^ raw.charCodeAt(i); h2 = h2 >>> 0; }
+    return 'DEV-' + h.toString(16).toUpperCase().padStart(8,'0') + '-' + h2.toString(16).toUpperCase().padStart(8,'0');
+  } catch { return 'DEV-DEFAULT'; }
+}
+
+// ════════════════════════════════════════════════════════
+// INIT DB WITH DEFAULT DATA
+// ════════════════════════════════════════════════════════
+function initDB() {
+  if (!DB.get('db_init', false)) {
+    DB.set('questions', defaultQuestions());
+    DB.set('mocks', defaultMocks());
+    DB.set('user_stats', {});
+    DB.set('student_users', []);
+    DB.set('activity_log', {});
+    DB.set('db_init', true);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// AUTH STATE
+// ════════════════════════════════════════════════════════
+let currentUser = null;
+const ADMIN_KEY = '10170517';
+
+// ── LOGIN ──
+function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  const sucEl = document.getElementById('loginSuccess');
+  errEl.classList.remove('show'); sucEl.classList.remove('show');
+  if (!username || !password) { showErr(errEl, 'Please enter username and password.'); return; }
+
+  const users = DB.get('student_users', []);
+  const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+  if (!user) { showErr(errEl, '⚠ Username not found. Contact admin.'); return; }
+  if (user.password !== password) { showErr(errEl, '⚠ Incorrect password.'); return; }
+
+  // HWID check — single device lock
+  const hwid = getHWID();
+  if (!user.hwid) {
+    // First login — bind HWID
+    user.hwid = hwid;
+    DB.set('student_users', users);
+  } else if (user.hwid !== hwid) {
+    showErr(errEl, '⚠ This account is locked to another device. Contact admin to reset.');
+    return;
+  }
+
+  currentUser = { username: user.username, displayName: user.username };
+  logActivity(username, 'login', 'Logged in');
+  enterApp();
+}
+
+// ── ADMIN LOGIN ──
+function doAdminLogin() {
+  const key = document.getElementById('adminLicenseKey').value.trim();
+  const err = document.getElementById('adminLoginError');
+  err.classList.remove('show');
+  if (!key) { showErr(err, 'Please enter admin key.'); return; }
+  if (key !== ADMIN_KEY) { showErr(err, '⚠ Invalid admin key.'); return; }
+  showScreen('adminScreen');
+}
+
+function showAdminLogin() { showScreen('adminLoginScreen'); }
+function adminLogout() { showScreen('loginScreen'); }
+
+function doLogout() {
+  if (currentUser) logActivity(currentUser.username, 'logout', 'Logged out');
+  currentUser = null;
+  showScreen('loginScreen');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginSuccess').classList.remove('show');
+}
+
+function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+
+// ════════════════════════════════════════════════════════
+// ADMIN — CREATE / MANAGE USERS
+// ════════════════════════════════════════════════════════
+function adminCreateUser() {
+  const username = document.getElementById('newUserName').value.trim();
+  const pass = document.getElementById('newUserPass').value;
+  const pass2 = document.getElementById('newUserPass2').value;
+  const errEl = document.getElementById('adminUserError');
+  const sucEl = document.getElementById('adminUserSuccess');
+  errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+  if (!username || !pass) { showErr(errEl, 'Username and password are required.'); return; }
+  if (pass !== pass2) { showErr(errEl, 'Passwords do not match.'); return; }
+
+  const users = DB.get('student_users', []);
+  if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+    showErr(errEl, 'Username already exists.'); return;
+  }
+
+  users.push({ username, password: pass, hwid: null, createdAt: Date.now() });
+  DB.set('student_users', users);
+  sucEl.textContent = '✅ User "' + username + '" created! HWID will be locked on first login.';
+  sucEl.classList.add('show');
+  document.getElementById('newUserName').value = '';
+  document.getElementById('newUserPass').value = '';
+  document.getElementById('newUserPass2').value = '';
+}
+
+function renderAdminUsers() {
+  const users = DB.get('student_users', []);
+  const el = document.getElementById('adminUserList');
+  if (!users.length) { el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3)">No users yet.</div>'; return; }
+  el.innerHTML = users.map((u, i) => `
+    <div class="admin-item" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+        <div>
+          <div class="ai-title">👤 ${u.username}</div>
+          <div class="ai-meta">Created: ${new Date(u.createdAt).toLocaleDateString()} · HWID: ${u.hwid ? '<span style="color:var(--accent3)">Locked ✅</span>' : '<span style="color:var(--orange)">Not set yet</span>'}</div>
+        </div>
+        <button class="del-btn" onclick="adminDeleteUser(${i})">🗑</button>
+      </div>
+      ${u.hwid ? `<button onclick="adminResetHWID(${i})" style="width:100%;padding:8px;background:rgba(234,88,12,0.08);border:1px solid rgba(234,88,12,0.3);border-radius:8px;color:var(--orange);cursor:pointer;font-size:12px;font-family:'Source Sans 3',sans-serif;font-weight:700;letter-spacing:1px">🔄 RESET HWID (Allow New Device)</button>` : ''}
+    </div>`).join('');
+}
+
+function adminDeleteUser(i) {
+  confirmAction('Delete User', 'Are you sure you want to delete this user?', () => {
+    const users = DB.get('student_users', []);
+    users.splice(i, 1);
+    DB.set('student_users', users);
+    renderAdminUsers();
+    showToast('User deleted', 'error');
+  });
+}
+
+function adminResetHWID(i) {
+  confirmAction('Reset HWID', 'This will allow the user to log in from a new device. Continue?', () => {
+    const users = DB.get('student_users', []);
+    users[i].hwid = null;
+    DB.set('student_users', users);
+    renderAdminUsers();
+    showToast('HWID reset — user can now login from any device once', 'success');
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// ACTIVITY LOG
+// ════════════════════════════════════════════════════════
+function logActivity(username, type, detail) {
+  const log = DB.get('activity_log', {});
+  if (!log[username]) log[username] = [];
+  log[username].unshift({ type, detail, ts: Date.now() });
+  if (log[username].length > 100) log[username] = log[username].slice(0, 100);
+  DB.set('activity_log', log);
+}
+
+function renderHistory() {
+  if (!currentUser) return;
+  const log = DB.get('activity_log', {});
+  const entries = log[currentUser.username] || [];
+  const el = document.getElementById('historyList');
+  if (!entries.length) {
+    el.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text3)">No activity yet. Start taking tests!</div>';
+    return;
+  }
+  const icons = { login:'🔑', logout:'⏻', test_complete:'🎯', test_start:'▶️' };
+  el.innerHTML = entries.map(e => `
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 6px rgba(37,99,235,0.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:14px;font-weight:600;color:var(--text)">${icons[e.type]||'📌'} ${e.detail}</div>
+        <div style="font-size:11px;color:var(--text3)">${new Date(e.ts).toLocaleString()}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// SCREEN / PAGE NAVIGATION
+// ════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function enterApp() {
+  const dn = currentUser.displayName;
+  document.getElementById('userNameDisplay').textContent = dn.slice(0, 10);
+  document.getElementById('userAvatar').textContent = dn[0].toUpperCase();
+  document.getElementById('welcomeName').textContent = dn;
+  document.getElementById('profileName').textContent = dn;
+  document.getElementById('profileAvatar').textContent = dn[0].toUpperCase();
+  showScreen('appScreen');
+  showPage('pageHome');
+  loadStats();
+  renderPYQ('all');
+  renderMockTests();
+  renderInterview('interview_hr');
+  renderPersonal();
+  renderSelected();
+}
+
+function showPage(id) {
+  document.querySelectorAll('#appScreen .scroll-view').forEach(p => { p.style.display = 'none'; });
+  const el = document.getElementById(id);
+  if (el) el.style.display = (id === 'pageHome') ? 'block' : 'flex';
+}
+
+function goHome() {
+  showScreen('appScreen');
+  showPage('pageHome');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('.nav-item').classList.add('active');
+}
+
+function openPage(id) { showPage(id); }
+
+function navTo(dest, btn) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  btn.classList.add('active');
+  const map = { home: 'pageHome', mock: 'pageMock', pyq: 'pagePYQ', history: 'pageHistory', profile: 'pageProfile' };
+  showPage(map[dest]);
+  if (dest === 'profile') loadProfile();
+  if (dest === 'history') renderHistory();
+}
+
+function openAdminSub(id) {
+  showScreen(id);
+  if (id === 'adminManageQ') renderAdminQ();
+  if (id === 'adminManageTests') renderAdminTests();
+  if (id === 'adminViewUsers') renderAdminUsers();
+}
+
+// ════════════════════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════════════════════
+function loadStats() {
+  const all = DB.get('user_stats', {});
+  const s = all[currentUser?.username] || { tests: 0, total: 0, best: 0 };
+  document.getElementById('statTests').textContent = s.tests;
+  document.getElementById('statScore').textContent = s.tests ? Math.round(s.total / s.tests) + '%' : '0%';
+  document.getElementById('statBest').textContent = s.best ? s.best + '%' : '0%';
+}
+
+function saveResult(pct, testName) {
+  const all = DB.get('user_stats', {});
+  const s = all[currentUser?.username] || { tests: 0, total: 0, best: 0 };
+  s.tests++; s.total += pct; s.best = Math.max(s.best, pct);
+  all[currentUser?.username] = s;
+  DB.set('user_stats', all);
+  logActivity(currentUser.username, 'test_complete', `${testName || 'Test'} — Score: ${pct}%`);
+  loadStats();
+}
+
+function loadProfile() {
+  const all = DB.get('user_stats', {});
+  const s = all[currentUser?.username] || { tests: 0, total: 0, best: 0 };
+  document.getElementById('profileTests').textContent = s.tests + ' tests completed';
+  document.getElementById('profileBest').textContent = s.best ? s.best + '%' : 'No tests yet';
+  document.getElementById('profileAvg').textContent = s.tests ? Math.round(s.total / s.tests) + '%' : 'No tests yet';
+}
+
+// ════════════════════════════════════════════════════════
+// QUESTION RENDER
+// ════════════════════════════════════════════════════════
+function renderPYQ(filter) {
+  const qs = DB.get('questions', []).filter(q => q.type === 'pyq' && (filter === 'all' || q.company === filter));
+  document.getElementById('pyqList').innerHTML = qs.length
+    ? qs.map(q => qCard(q)).join('')
+    : '<div style="padding:30px;text-align:center;color:var(--text3)">No questions found.</div>';
+}
+
+function qCard(q) {
+  return `<div class="q-card" onclick="toggleExp('exp_${q.id}')">
+    <div class="q-meta">
+      ${q.company ? `<span class="q-badge ${q.company}">${q.company.replace('_',' ').toUpperCase()}</span>` : ''}
+      ${q.year ? `<span class="q-badge year">${q.year}</span>` : ''}
+      ${q.tag ? `<span class="q-badge" style="background:rgba(255,255,255,0.04);color:var(--text3);border:1px solid var(--border)">${q.tag}</span>` : ''}
+    </div>
+    <div class="q-text">${q.text}</div>
+    <div class="q-expand" id="exp_${q.id}">
+      <div class="q-answer-label">ANSWER</div>
+      <div class="q-answer">${q.answer || 'See detailed solution.'}</div>
+    </div>
+  </div>`;
+}
+
+function filterPYQ(company, el) {
+  document.querySelectorAll('#pyqFilters .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderPYQ(company);
+}
+
+function toggleExp(id) { const e = document.getElementById(id); if (e) e.classList.toggle('open'); }
+
+function renderSelected() {
+  const qs = DB.get('questions', []).filter(q => q.type === 'selected');
+  document.getElementById('selectedList').innerHTML = qs.length
+    ? qs.map(q => qCard(q)).join('')
+    : '<div style="padding:30px;text-align:center;color:var(--text3)">No selected questions yet.</div>';
+}
+
+function renderInterview(type) {
+  const qs = DB.get('questions', []).filter(q => q.type === type);
+  document.getElementById('interviewList').innerHTML = qs.length
+    ? qs.map((q, i) => `<div class="interview-card" onclick="toggleExp('iexp_${q.id}')">
+        <div style="font-size:11px;color:var(--accent3);letter-spacing:1px;margin-bottom:6px">Q${i + 1}</div>
+        <div class="interview-q">${q.text}</div>
+        <div class="interview-tips" id="iexp_${q.id}">
+          <div class="tip-label">TIPS & ANSWER</div>
+          <div class="tip-text">${q.answer || 'Prepare a structured answer with examples.'}</div>
+        </div>
+      </div>`).join('')
+    : '<div style="padding:20px 18px;color:var(--text3)">No questions found.</div>';
+}
+
+function filterInterview(type, el) {
+  document.querySelectorAll('#pageInterview .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderInterview(type);
+}
+
+function renderPersonal() {
+  const qs = DB.get('questions', []).filter(q => q.type === 'personal');
+  document.getElementById('personalList').innerHTML = qs.length
+    ? qs.map((q, i) => `<div class="interview-card" onclick="toggleExp('pexp_${q.id}')">
+        <div style="font-size:11px;color:var(--purple);letter-spacing:1px;margin-bottom:6px">Personal Q${i + 1}</div>
+        <div class="interview-q">${q.text}</div>
+        <div class="interview-tips" id="pexp_${q.id}">
+          <div class="tip-label" style="color:var(--purple)">HOW TO ANSWER</div>
+          <div class="tip-text">${q.answer || 'Be authentic and relate to professional growth.'}</div>
+        </div>
+      </div>`).join('')
+    : '<div style="padding:20px 18px;color:var(--text3)">No questions found.</div>';
+}
+
+// ════════════════════════════════════════════════════════
+// MOCK TESTS
+// ════════════════════════════════════════════════════════
+function renderMockTests() {
+  const mocks = DB.get('mocks', []);
+  document.getElementById('mockTestList').innerHTML = mocks.map(t => `
+    <div class="test-card" onclick="startMock('${t.id}')">
+      <div class="test-name">${t.name}</div>
+      <div class="test-info">
+        <span>❓ ${t.questions.length} Questions</span>
+        <span>⏱ ${t.duration} min</span>
+        <span>📊 ${t.category.toUpperCase()}</span>
+      </div>
+    </div>`).join('') || '<div style="padding:30px;text-align:center;color:var(--text3)">No tests available.</div>';
+}
+
+// ════════════════════════════════════════════════════════
+// MCQ TEST ENGINE
+// ════════════════════════════════════════════════════════
+let activeTest = null, qIdx = 0, answers = [], timerInt = null, timeLeft = 0, lastTestId = null;
+
+function startMock(id) {
+  const t = DB.get('mocks', []).find(m => m.id === id);
+  if (!t) return;
+  lastTestId = id;
+  logActivity(currentUser.username, 'test_start', 'Started: ' + t.name);
+  launchTest(t);
+}
+
+function startSpecialTest(type, name) {
+  const qs = buildSpecialQs(type);
+  logActivity(currentUser.username, 'test_start', 'Started: ' + (name || type));
+  launchTest({ id: 'sp_' + type, name: name || type, questions: qs, duration: 20, category: type });
+}
+
+function launchTest(t) {
+  activeTest = t; qIdx = 0;
+  answers = new Array(t.questions.length).fill(-1);
+  timeLeft = t.duration * 60;
+  document.getElementById('testTitle').textContent = t.name;
+  showScreen('testScreen');
+  renderQ();
+  clearInterval(timerInt);
+  timerInt = setInterval(() => { timeLeft--; updateTimer(); if (timeLeft <= 0) submitTest(); }, 1000);
+  updateTimer();
+}
+
+function renderQ() {
+  const q = activeTest.questions[qIdx];
+  const total = activeTest.questions.length;
+  document.getElementById('qNumber').textContent = `Q${qIdx + 1} OF ${total}`;
+  document.getElementById('qText').textContent = q.text || q.q || '';
+  document.getElementById('testProgress').style.width = ((qIdx + 1) / total * 100) + '%';
+  document.getElementById('nextBtn').textContent = qIdx === total - 1 ? 'SUBMIT ✓' : 'NEXT ▶';
+  const opts = q.options || q.opts || [];
+  document.getElementById('optionsList').innerHTML = opts.map((o, i) =>
+    `<button class="option-btn ${answers[qIdx] === i ? 'selected' : ''}" onclick="pickOpt(${i})">
+      <div class="option-letter">${String.fromCharCode(65 + i)}</div><span>${o}</span>
+    </button>`).join('');
+}
+
+function pickOpt(i) { answers[qIdx] = i; renderQ(); }
+function prevQ() { if (qIdx > 0) { qIdx--; renderQ(); } }
+function nextOrSubmit() {
+  if (qIdx < activeTest.questions.length - 1) { qIdx++; renderQ(); }
+  else submitTest();
+}
+
+function submitTest() {
+  clearInterval(timerInt);
+  let correct = 0, wrong = 0, skip = 0;
+  const review = activeTest.questions.map((q, i) => {
+    const ca = q.ans !== undefined ? q.ans : q.correctAnswer;
+    const ua = answers[i];
+    const opts = q.options || q.opts || [];
+    if (ua === -1) skip++;
+    else if (ua === ca) correct++;
+    else wrong++;
+    return { text: q.text || q.q || '', opts, ua, ca };
+  });
+  const total = activeTest.questions.length;
+  const pct = Math.round(correct / total * 100);
+  saveResult(pct, activeTest.name);
+
+  document.getElementById('scorePercent').textContent = pct + '%';
+  const deg = Math.round(pct / 100 * 360);
+  document.getElementById('scoreRing').style.background =
+    `conic-gradient(${pct >= 70 ? 'var(--accent3)' : pct >= 40 ? 'var(--accent)' : 'var(--red)'} 0deg, var(--accent) ${deg}deg, var(--border) ${deg}deg)`;
+  document.getElementById('resultTitle').textContent = pct >= 70 ? '🏆 EXCELLENT!' : pct >= 40 ? '👍 GOOD TRY!' : '📚 KEEP PRACTICING';
+  document.getElementById('resultTitle').style.color = pct >= 70 ? 'var(--accent3)' : pct >= 40 ? 'var(--accent)' : 'var(--red)';
+  document.getElementById('resultSub').textContent = `${correct} correct out of ${total} questions`;
+  document.getElementById('rsCorrect').textContent = correct;
+  document.getElementById('rsWrong').textContent = wrong;
+  document.getElementById('rsSkip').textContent = skip;
+  document.getElementById('reviewList').innerHTML = review.map((r, i) =>
+    `<div class="review-item ${r.ua === r.ca ? 'ci' : 'wi'}">
+      <div style="font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:6px">Q${i + 1} ${r.ua === r.ca ? '✅ CORRECT' : '❌ WRONG'}</div>
+      <div class="review-q">${r.text}</div>
+      ${r.ua !== -1 ? `<div class="your-ans">Your answer: ${r.opts[r.ua] || '—'}</div>` : '<div style="font-size:12px;color:var(--text3)">Skipped</div>'}
+      ${r.ua !== r.ca ? `<div class="correct-ans">✅ Correct: ${r.opts[r.ca] || '—'}</div>` : ''}
+    </div>`).join('');
+  showScreen('resultScreen');
+}
+
+function retakeTest() {
+  if (lastTestId) startMock(lastTestId); else goHome();
+}
+
+function updateTimer() {
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  const str = `${m}:${s}`;
+  const el = document.getElementById('testTimer');
+  el.textContent = str;
+  el.className = 'test-timer' + (timeLeft < 60 ? ' timer-warn' : '');
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — QUESTIONS
+// ════════════════════════════════════════════════════════
+function toggleQTypeFields() {
+  const t = document.getElementById('addQ_type').value;
+  const isInterview = t.startsWith('interview') || t === 'personal';
+  document.getElementById('addQ_companyGroup').style.display = isInterview ? 'none' : 'block';
+  document.getElementById('addQ_yearGroup').style.display = (t === 'pyq') ? 'block' : 'none';
+}
+
+function addQuestion() {
+  const type = document.getElementById('addQ_type').value;
+  const text = document.getElementById('addQ_text').value.trim();
+  const answer = document.getElementById('addQ_answer').value.trim();
+  const tag = document.getElementById('addQ_tag').value.trim();
+  if (!text) { showToast('Question text required', 'error'); return; }
+  const q = {
+    id: Date.now(), type, text, answer, tag,
+    company: document.getElementById('addQ_company').value,
+    year: document.getElementById('addQ_year').value
+  };
+  const qs = DB.get('questions', []);
+  qs.push(q); DB.set('questions', qs);
+  document.getElementById('addQ_text').value = '';
+  document.getElementById('addQ_answer').value = '';
+  document.getElementById('addQ_tag').value = '';
+  showToast('Question added!', 'success');
+  renderPYQ('all'); renderSelected(); renderInterview('interview_hr'); renderPersonal();
+}
+
+function renderAdminQ() {
+  const qs = DB.get('questions', []);
+  document.getElementById('adminQList').innerHTML = qs.length
+    ? qs.map((q, i) => `<div class="admin-item">
+        <div><div class="ai-title">${q.text.slice(0, 60)}${q.text.length > 60 ? '…' : ''}</div>
+        <div class="ai-meta">${q.type} ${q.company ? '· ' + q.company : ''} ${q.year ? '· ' + q.year : ''}</div></div>
+        <button class="del-btn" onclick="deleteQ(${i})">🗑</button>
+      </div>`).join('')
+    : '<div style="padding:20px;text-align:center;color:var(--text3)">No questions yet.</div>';
+}
+
+function deleteQ(i) {
+  confirmAction('Delete Question', 'Are you sure?', () => {
+    const qs = DB.get('questions', []); qs.splice(i, 1); DB.set('questions', qs);
+    renderAdminQ(); renderPYQ('all'); renderSelected();
+    showToast('Deleted', 'error');
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — TESTS
+// ════════════════════════════════════════════════════════
+let testQCount = 0;
+function addTQ() {
+  testQCount++;
+  const id = 'tq_' + testQCount;
+  const div = document.createElement('div');
+  div.id = id;
+  div.style.cssText = 'background:#f8fafc;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px';
+  div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-size:12px;color:var(--text3);letter-spacing:1px">QUESTION ${testQCount}</span>
+    <button onclick="document.getElementById('${id}').remove()" style="background:rgba(220,38,38,0.1);border:none;border-radius:6px;padding:4px 8px;color:var(--red);cursor:pointer">✕</button>
+  </div>
+  <input type="text" placeholder="Question text" style="width:100%;padding:10px;background:#fff;border:1.5px solid var(--border);border-radius:8px;margin-bottom:8px;font-family:'Source Sans 3',sans-serif;font-size:13px;color:var(--text);outline:none" class="tq-text">
+  ${[0,1,2,3].map(j => `<input type="text" placeholder="Option ${String.fromCharCode(65+j)}" style="width:100%;padding:8px 10px;background:#fff;border:1.5px solid var(--border);border-radius:8px;margin-bottom:6px;font-family:'Source Sans 3',sans-serif;font-size:12px;color:var(--text);outline:none" class="tq-opt">`).join('')}
+  <select class="tq-ans" style="width:100%;padding:8px 10px;background:#fff;border:1.5px solid var(--border);border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:12px;color:var(--text);outline:none">
+    <option value="0">Correct: A</option><option value="1">Correct: B</option>
+    <option value="2">Correct: C</option><option value="3">Correct: D</option>
+  </select>`;
+  document.getElementById('testQBuilder').appendChild(div);
+}
+
+function createTest() {
+  const name = document.getElementById('addTest_name').value.trim();
+  const cat = document.getElementById('addTest_cat').value;
+  const dur = parseInt(document.getElementById('addTest_dur').value) || 30;
+  if (!name) { showToast('Test name required', 'error'); return; }
+  const qDivs = document.getElementById('testQBuilder').children;
+  if (!qDivs.length) { showToast('Add at least one question', 'error'); return; }
+  const questions = [];
+  for (const d of qDivs) {
+    const text = d.querySelector('.tq-text').value.trim();
+    const opts = [...d.querySelectorAll('.tq-opt')].map(i => i.value.trim());
+    const ans = parseInt(d.querySelector('.tq-ans').value);
+    if (!text || opts.some(o => !o)) { showToast('Fill all question fields', 'error'); return; }
+    questions.push({ text, options: opts, ans });
+  }
+  const mocks = DB.get('mocks', []);
+  mocks.push({ id: 'm_' + Date.now(), name, category: cat, duration: dur, questions });
+  DB.set('mocks', mocks);
+  document.getElementById('addTest_name').value = '';
+  document.getElementById('testQBuilder').innerHTML = '';
+  testQCount = 0;
+  showToast('Test created!', 'success');
+  renderMockTests();
+}
+
+function renderAdminTests() {
+  const mocks = DB.get('mocks', []);
+  document.getElementById('adminTestList').innerHTML = mocks.length
+    ? mocks.map((t, i) => `<div class="admin-item">
+        <div><div class="ai-title">${t.name}</div>
+        <div class="ai-meta">${t.questions.length} Q · ${t.duration} min · ${t.category}</div></div>
+        <button class="del-btn" onclick="deleteTest(${i})">🗑</button>
+      </div>`).join('')
+    : '<div style="padding:20px;text-align:center;color:var(--text3)">No tests yet.</div>';
+}
+
+function deleteTest(i) {
+  confirmAction('Delete Test', 'Are you sure?', () => {
+    const mocks = DB.get('mocks', []); mocks.splice(i, 1); DB.set('mocks', mocks);
+    renderAdminTests(); renderMockTests();
+    showToast('Deleted', 'error');
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// SPECIAL TEST QUESTION BANKS
+// ════════════════════════════════════════════════════════
+function buildSpecialQs(type) {
+  const banks = {
+    english_grammar: [
+      { text: 'Choose the correct sentence:', options: ['She don\'t know the answer','She doesn\'t know the answer','She not know the answer','She didn\'t knew the answer'], ans: 1 },
+      { text: 'Fill in: Neither of the boys __ done their homework.', options: ['have','has','had','are'], ans: 1 },
+      { text: '"The committee have decided." — Is this correct?', options: ['Yes, always correct','Only in British English','Always wrong','Depends on context'], ans: 1 },
+      { text: 'Choose the passive: "They are building a new mall."', options: ['A new mall is being built','A new mall was built','A new mall has been built','A new mall will be built'], ans: 0 },
+      { text: 'Correct form: He __ in this city since 2010.', options: ['lives','lived','has lived','had lived'], ans: 2 },
+      { text: '"More haste, less speed" is an example of:', options: ['Simile','Paradox','Metaphor','Alliteration'], ans: 1 },
+      { text: 'Plural of "Criterion":', options: ['Criterions','Criterias','Criteria','Criterium'], ans: 2 },
+      { text: 'Identify the error: "He is one of the students who has passed."', options: ['He is one','of the students','who has passed','No error'], ans: 2 },
+    ],
+    english_vocab: [
+      { text: 'Synonym of "LOQUACIOUS":', options: ['Silent','Talkative','Brave','Lazy'], ans: 1 },
+      { text: 'Antonym of "ZENITH":', options: ['Peak','Nadir','Top','Apex'], ans: 1 },
+      { text: '"Ephemeral" means:', options: ['Everlasting','Ancient','Short-lived','Powerful'], ans: 2 },
+      { text: '"Ubiquitous" means:', options: ['Rare','Found everywhere','Unique','Invisible'], ans: 1 },
+      { text: 'Synonym of "PRAGMATIC":', options: ['Dreamy','Emotional','Practical','Idealistic'], ans: 2 },
+      { text: 'Antonym of "VERBOSE":', options: ['Wordy','Lengthy','Concise','Detailed'], ans: 2 },
+      { text: '"Altruistic" means:', options: ['Selfish','Generous','Angry','Lazy'], ans: 1 },
+      { text: '"Burning the midnight oil" means:', options: ['Wasting energy','Starting a fire','Working very late','Being careless'], ans: 2 },
+    ],
+    english_fill: [
+      { text: 'The news __ alarming.', options: ['are','were','is','have been'], ans: 2 },
+      { text: 'Neither he nor his friends __ available.', options: ['is','was','are','were'], ans: 2 },
+      { text: 'She is good __ painting.', options: ['in','at','on','for'], ans: 1 },
+      { text: 'The jury __ divided in their opinion.', options: ['was','were','are','is'], ans: 1 },
+      { text: 'He has been working here __ 2018.', options: ['for','from','since','till'], ans: 2 },
+      { text: 'I look forward __ hearing from you.', options: ['for','to','at','in'], ans: 1 },
+    ],
+    english_error: [
+      { text: 'Find error: "The sceneries here are beautiful."', options: ['The','sceneries','here are','beautiful'], ans: 1 },
+      { text: 'Find error: "She is more smarter than him."', options: ['She is','more smarter','than','him'], ans: 1 },
+      { text: 'Find error: "He has went to the market."', options: ['He has','went','to the','market'], ans: 1 },
+      { text: 'Find error: "They discussed about the matter."', options: ['They discussed','about','the matter','No error'], ans: 1 },
+      { text: 'Find error: "He is too honest man."', options: ['He is','too','honest','man'], ans: 1 },
+      { text: 'Find error: "The teacher along with students are going."', options: ['The teacher','along with students','are going','No error'], ans: 2 },
+    ],
+    quant_percent: [
+      { text: 'What % is 45 of 180?', options: ['20%','25%','30%','15%'], ans: 1 },
+      { text: 'A price rose from 80 to 100. % increase?', options: ['20%','25%','15%','30%'], ans: 1 },
+      { text: '15% of 600 + 20% of 400 = ?', options: ['160','170','180','190'], ans: 2 },
+      { text: 'If 35% of a number = 280, the number is:', options: ['700','750','800','850'], ans: 2 },
+      { text: 'A number increased by 10%, then decreased by 10%. Net change:', options: ['0%','+1%','-1%','+2%'], ans: 2 },
+      { text: '20% of 20% of 500 = ?', options: ['2','20','200','50'], ans: 1 },
+      { text: 'If 120 is 80% of x, then x = ?', options: ['144','150','160','96'], ans: 1 },
+      { text: 'A shopkeeper marks 25% above CP. Gives 10% discount. Profit%?', options: ['12.5%','15%','10%','8%'], ans: 0 },
+    ],
+    quant_profit: [
+      { text: 'SP = Rs.450, profit = 12.5%. CP = ?', options: ['Rs.380','Rs.400','Rs.360','Rs.420'], ans: 1 },
+      { text: 'CP of 12 pens = SP of 10. Profit% = ?', options: ['15%','20%','25%','10%'], ans: 1 },
+      { text: 'A sold at 20% loss for Rs.480. CP = ?', options: ['Rs.500','Rs.550','Rs.600','Rs.640'], ans: 2 },
+      { text: 'Profit = 25%, SP = Rs.500. CP = ?', options: ['Rs.375','Rs.400','Rs.350','Rs.425'], ans: 1 },
+      { text: 'MP = Rs.200, sold at 10% discount. SP = ?', options: ['Rs.170','Rs.180','Rs.160','Rs.190'], ans: 1 },
+      { text: '1/3 sold at 20% loss, rest at 15% gain on same CP. Overall P/L?', options: ['1.67% profit','3.33% loss','5% profit','No P/L'], ans: 0 },
+      { text: 'A dishonest dealer uses 900g weight for 1kg. Profit% = ?', options: ['10%','11.11%','12.5%','9%'], ans: 1 },
+      { text: 'Two items at Rs.99 each, one at 10% profit, one at 10% loss. Net result?', options: ['No loss','1% loss','2% loss','1% profit'], ans: 1 },
+    ],
+    quant_time: [
+      { text: 'A does work in 10 days, B in 15. Together finish in?', options: ['6 days','8 days','5 days','4 days'], ans: 0 },
+      { text: 'A & B together in 8 days. A alone in 12. B alone in?', options: ['20 days','24 days','16 days','18 days'], ans: 1 },
+      { text: '3 men = 6 women in work capacity. 6 men + 6 women finish in 3 days. 4 men + 6 women finish in?', options: ['4 days','4.5 days','3.5 days','5 days'], ans: 0 },
+      { text: 'A takes twice as long as B. Together 6 days. A alone?', options: ['12 days','18 days','15 days','9 days'], ans: 1 },
+      { text: '10 workers build wall in 6 days. 15 workers build in?', options: ['4 days','3 days','5 days','2 days'], ans: 0 },
+      { text: 'Pipe A fills in 20 min, B in 30 min. Together fill in?', options: ['10 min','12 min','15 min','8 min'], ans: 1 },
+      { text: 'A, B, C together in 4 days. A+B in 6, B+C in 8. A+C in?', options: ['6 days','8/3 days','40/9 days','48/13 days'], ans: 3 },
+      { text: 'A can complete 1/3 of work in 5 days. Rate = ?', options: ['1/15 per day','1/10 per day','3/5 per day','1/5 per day'], ans: 0 },
+    ],
+    quant_speed: [
+      { text: 'Train 150m, speed 72km/h, crosses 300m bridge in?', options: ['20s','22.5s','25s','30s'], ans: 1 },
+      { text: 'Car 60km/h for 2h, 80km/h for 3h. Avg speed?', options: ['72km/h','70km/h','74km/h','68km/h'], ans: 0 },
+      { text: 'Boat 40km upstream in 5h, 40km downstream in 4h. Stream speed?', options: ['1km/h','2km/h','0.5km/h','3km/h'], ans: 0 },
+      { text: 'Two trains 180m & 220m at 60 & 40 km/h opposite dirs. Pass in?', options: ['14.4s','18s','16s','12s'], ans: 0 },
+      { text: 'A runs 100m in 10s. B takes 12s. B gets head start of x metres. They tie. x = ?', options: ['16.67m','20m','15m','18m'], ans: 0 },
+      { text: 'Speed ratio 3:4. Time ratio is:', options: ['3:4','4:3','1:1','2:3'], ans: 1 },
+      { text: 'D = 120km. At 40km/h takes 1h more than at 60km/h. Journey time at 60km/h?', options: ['2h','3h','4h','1.5h'], ans: 0 },
+      { text: 'Man walks at 4km/h. If he walked at 5km/h he would reach 15min early. Distance?', options: ['4km','5km','6km','7km'], ans: 1 },
+    ],
+    quant_number: [
+      { text: 'LCM of 12 and 18:', options: ['24','36','48','72'], ans: 1 },
+      { text: 'HCF of 48 and 64:', options: ['8','12','16','24'], ans: 2 },
+      { text: 'Sum of first 50 natural numbers:', options: ['1250','1275','1300','1225'], ans: 1 },
+      { text: 'Which is NOT prime: 11, 13, 17, 21?', options: ['11','13','17','21'], ans: 3 },
+      { text: '2^10 = ?', options: ['512','1024','256','2048'], ans: 1 },
+      { text: 'Largest 4-digit number divisible by 18:', options: ['9990','9972','9999','9954'], ans: 1 },
+      { text: 'Sum of all even numbers from 1 to 100:', options: ['2500','2550','2600','2450'], ans: 1 },
+      { text: '(-3)^4 = ?', options: ['-81','81','12','-12'], ans: 1 },
+    ],
+    quant_average: [
+      { text: 'Avg of 5 numbers = 14. If one number is replaced by 20 (was 10), new avg?', options: ['14','16','15','17'], ans: 1 },
+      { text: 'Avg of 10 numbers = 25. Each increased by 3. New avg?', options: ['25','28','27','30'], ans: 1 },
+      { text: 'Average of first 20 odd numbers:', options: ['19','20','21','18'], ans: 1 },
+      { text: 'Avg of 5 consecutive even numbers = 14. Largest?', options: ['16','18','20','22'], ans: 1 },
+      { text: 'Class avg = 60. Boys avg = 55, girls avg = 65. Ratio boys:girls?', options: ['1:1','2:1','1:2','3:2'], ans: 0 },
+      { text: 'Avg of 15 numbers = 20. Sum = ?', options: ['200','250','300','350'], ans: 2 },
+    ],
+    reasoning_series: [
+      { text: 'Next: 2, 6, 12, 20, 30, ?', options: ['40','42','44','46'], ans: 1 },
+      { text: 'Next: 1, 1, 2, 3, 5, 8, 13, ?', options: ['19','20','21','22'], ans: 2 },
+      { text: 'Next: 100, 81, 64, 49, 36, ?', options: ['16','25','20','24'], ans: 1 },
+      { text: 'Next: 2, 3, 5, 8, 13, ?', options: ['18','20','21','22'], ans: 2 },
+      { text: 'Missing: ACE, BDF, CEG, ?', options: ['DFH','EGI','CFH','DGH'], ans: 0 },
+      { text: 'Next: 7, 14, 28, 56, ?', options: ['84','100','112','120'], ans: 2 },
+      { text: 'Odd one out: 2, 3, 5, 7, 9, 11:', options: ['3','5','7','9'], ans: 3 },
+      { text: 'Next: 0, 1, 4, 9, 16, 25, ?', options: ['30','36','49','35'], ans: 1 },
+    ],
+    reasoning_coding: [
+      { text: 'If FLOWER = GMPXFS, how is CAT coded?', options: ['DBU','DCV','ECV','DBV'], ans: 0 },
+      { text: 'If 1=A, 2=B... JAVA coded as numbers?', options: ['10-1-22-1','10-1-22-2','9-1-21-1','10-2-22-1'], ans: 0 },
+      { text: 'If FRIEND = HUMJTK, how is CANDLE?', options: ['ECRFOG','ECPFNG','EBRFOG','FCRFOG'], ans: 0 },
+      { text: 'If 9=8, 2=3, 8=6, 6=5, then 5=?', options: ['3','4','5','6'], ans: 1 },
+      { text: 'If ROAD is coded as URDG, how is SWAN?', options: ['VZDQ','VZCQ','VZEQ','VZBQ'], ans: 0 },
+      { text: 'In a code: CAT=3120, DOG=41516. BIRD=?', options: ['2981','29184','21984','21894'], ans: 0 },
+      { text: 'If + means ×, × means ÷, ÷ means +, - means -, then: 10 + 5 × 5 ÷ 5 = ?', options: ['5','10','15','20'], ans: 1 },
+      { text: 'Encoded: A=2, B=4, C=6... Z=52. FACE = ?', options: ['12-2-6-10','12-2-8-10','12-4-6-10','10-2-6-12'], ans: 0 },
+    ],
+    reasoning_direction: [
+      { text: 'Walk 5km N, 3km E, 5km S. Distance from start?', options: ['3km','5km','8km','2km'], ans: 0 },
+      { text: 'Face North, turn right twice. Now facing?', options: ['North','South','East','West'], ans: 1 },
+      { text: 'A is East of B. C is South of A. C from B is?', options: ['South-East','North-East','South','East'], ans: 0 },
+      { text: 'Face West, turn left 3 times. Now facing?', options: ['North','South','East','West'], ans: 0 },
+      { text: 'Walk 10m N, 10m E, 10m S, 10m W. Where are you?', options: ['Start point','10m North','10m East','10m West'], ans: 0 },
+      { text: 'If I face East and turn 135° anticlockwise, I face?', options: ['North-West','North-East','South-West','South-East'], ans: 0 },
+    ],
+    reasoning_blood: [
+      { text: '"That man\'s son is my son\'s uncle." What is the man to speaker?', options: ['Brother','Father','Uncle','Son'], ans: 1 },
+      { text: 'A is B\'s brother. B is C\'s sister. C is D\'s mother. How is A related to D?', options: ['Father','Uncle','Grandfather','Brother'], ans: 1 },
+      { text: 'Pointing to a girl, Rohit says "She is the daughter of my grandfather\'s only son." Relation?', options: ['Sister','Cousin','Niece','Daughter'], ans: 0 },
+      { text: 'If P is Q\'s sister, Q is R\'s brother, R is S\'s father, how is P related to S?', options: ['Aunt','Mother','Sister','Grandmother'], ans: 0 },
+      { text: 'A+B means A is father of B, A-B means A is mother of B. P+Q-R means?', options: ['P is grandfather of R','P is father of R','R is grandson of P','P is grandmother of R'], ans: 0 },
+      { text: 'How many genders of children does a man have if he has as many sons as daughters?', options: ['1','2','3','Cannot say'], ans: 1 },
+    ],
+    reasoning_syllogism: [
+      { text: 'All cats are animals. All animals are mammals. Conclusion?', options: ['All cats are mammals','Some cats are mammals','No cats are mammals','Cannot conclude'], ans: 0 },
+      { text: 'No pen is a book. All books are papers. Conclusion?', options: ['Some papers are pens','No paper is a pen','Some pens are papers','No conclusion'], ans: 1 },
+      { text: 'Some boys are girls. All girls are humans. Conclusion?', options: ['Some boys are humans','All boys are humans','No boys are humans','Cannot say'], ans: 0 },
+      { text: 'All A are B. No B are C. Conclusion about A and C?', options: ['Some A are C','No A are C','All A are C','Some A are not C'], ans: 1 },
+      { text: 'All dogs bark. Fido is a dog. Conclusion?', options: ['Fido may bark','Fido barks','Fido is loud','Cannot say'], ans: 1 },
+      { text: 'Some students are lazy. All lazy people fail. Conclusion?', options: ['All students fail','Some students fail','No students fail','Cannot say'], ans: 1 },
+    ],
+    reasoning_analogy: [
+      { text: 'Book : Library :: Painting : ?', options: ['Museum','Artist','Brush','Canvas'], ans: 0 },
+      { text: 'Doctor : Hospital :: Teacher : ?', options: ['Student','School','Chalk','Books'], ans: 1 },
+      { text: 'Fish : Water :: Bird : ?', options: ['Nest','Sky','Air','Tree'], ans: 2 },
+      { text: 'Pen : Write :: Knife : ?', options: ['Sharp','Cut','Metal','Tool'], ans: 1 },
+      { text: 'Sun : Day :: Moon : ?', options: ['Star','Night','Light','Sky'], ans: 1 },
+      { text: 'Cat : Kitten :: Cow : ?', options: ['Pup','Calf','Foal','Lamb'], ans: 1 },
+    ],
+  };
+  const bank = banks[type] || [];
+  return bank.map((q, i) => ({ ...q, id: i }));
+}
+
+// ════════════════════════════════════════════════════════
+// DEFAULT DATA
+// ════════════════════════════════════════════════════════
+function defaultQuestions() { return []; }
+function defaultMocks() {
+  return [
+    { id: 'm1', name: 'TCS Aptitude Mock Test', category: 'tcs', duration: 35, questions: [
+      { text: 'If 6×4=46 and 5×7=57, then 8×3=?', options: ['83','38','24','11'], ans: 0 },
+      { text: 'Which DS uses FIFO?', options: ['Stack','Tree','Queue','Graph'], ans: 2 },
+      { text: 'P is 3x age of Q. 6 yrs ago P was 6x Q. Q\'s current age?', options: ['8','10','12','14'], ans: 1 },
+      { text: 'AABABCABCDABCDE pattern: How many A\'s in 5th group?', options: ['1','5','3','4'], ans: 0 },
+      { text: 'Find next: 1, 2, 4, 8, 16, ?', options: ['24','28','32','36'], ans: 2 },
+    ]},
+    { id: 'm2', name: 'Infosys Reasoning Test', category: 'infosys', duration: 30, questions: [
+      { text: 'FRIEND coded as HUMJTK. How is CANDLE coded?', options: ['ECRFOG','DCQNFH','EBNFLE','ECQFOG'], ans: 0 },
+      { text: '"He is only grandson of my mother\'s father-in-law." Relation?', options: ['Uncle','Brother','Cousin','Son'], ans: 1 },
+      { text: 'Complete: AZ, BY, CX, DW, ?', options: ['EV','VE','FU','EU'], ans: 0 },
+      { text: 'Odd one: Rose, Lily, Lotus, Jasmine, Marigold', options: ['Rose','Lotus','Jasmine','Lily'], ans: 1 },
+      { text: 'Next: 2, 3, 5, 8, 13, 21, ?', options: ['34','33','32','35'], ans: 0 },
+      { text: 'If A > B and B > C, which is definitely true?', options: ['C > A','A > C','B > A','C > B'], ans: 1 },
+      { text: 'All dogs bark. Fido is a dog. Therefore?', options: ['Fido may bark','Fido barks','Fido is loud','Cannot say'], ans: 1 },
+      { text: 'Odd one: 8, 27, 64, 100, 125', options: ['8','27','100','125'], ans: 2 },
+    ]},
+    { id: 'm3', name: 'English Aptitude Test', category: 'english', duration: 25, questions: [
+      { text: 'Correct sentence:', options: ['Neither of them have finished','Neither of them has finished','Neither of they have finished','Neither of them had finished'], ans: 1 },
+      { text: 'Antonym of ACCELERATE:', options: ['Speed','Decelerate','Progress','Boost'], ans: 1 },
+      { text: '"He is one of the best players that __ ever played." Fill:', options: ['has','have','had','is'], ans: 1 },
+      { text: '"Burning the midnight oil" means:', options: ['Wasting resources','Working very late','Starting a fire','None'], ans: 1 },
+      { text: 'Correct spelling:', options: ['Accomodation','Acomodation','Accommodation','Acommodation'], ans: 2 },
+      { text: 'Passive of "The teacher taught the lesson."', options: ['The lesson was taught by the teacher','The lesson is taught','The teacher has taught','None'], ans: 0 },
+      { text: 'Synonym of GREGARIOUS:', options: ['Shy','Sociable','Serious','Stubborn'], ans: 1 },
+      { text: 'Identify error: "He is too much tired."', options: ['He is','too much','tired','No error'], ans: 1 },
+    ]},
+    { id: 'm4', name: 'Quantitative Aptitude', category: 'quant', duration: 35, questions: [
+      { text: '15% of 480 = ?', options: ['60','72','80','66'], ans: 1 },
+      { text: 'CP of 12 pens = SP of 10. Profit%?', options: ['15%','20%','25%','10%'], ans: 1 },
+      { text: 'Train 240m crosses pole in 24s. Speed km/h?', options: ['30','36','40','45'], ans: 1 },
+      { text: 'SI on Rs.2000 at 10% for 3 years:', options: ['Rs.500','Rs.600','Rs.700','Rs.800'], ans: 1 },
+      { text: 'LCM of 12, 18, 24:', options: ['48','60','72','36'], ans: 2 },
+      { text: '20% of A = 30% of B. A:B = ?', options: ['2:3','3:2','4:3','3:4'], ans: 1 },
+      { text: 'Avg of first 50 natural numbers:', options: ['25','25.5','26','24.5'], ans: 1 },
+      { text: 'CI on Rs.1000 at 10% for 2 years:', options: ['Rs.200','Rs.210','Rs.190','Rs.220'], ans: 1 },
+    ]},
+    { id: 'm5', name: 'Logical Reasoning Test', category: 'reasoning', duration: 30, questions: [
+      { text: 'All Roses are Flowers. Some Flowers are Red. Conclusion?', options: ['All Roses are Red','Some Roses are Red','No Rose is Red','None can be concluded'], ans: 3 },
+      { text: 'Letter 7th from right in alphabet?', options: ['T','S','U','R'], ans: 0 },
+      { text: 'A walks 10m N, 10m E, 10m S. Distance from start?', options: ['10m','20m','15m','30m'], ans: 0 },
+      { text: 'Statement: All cats are mammals. Tiger is a cat. Conclusion:', options: ['Tiger may be mammal','Tiger is a mammal','Tiger is not mammal','None'], ans: 1 },
+      { text: 'Next: 1, 4, 9, 16, 25, ?', options: ['30','36','49','35'], ans: 1 },
+      { text: 'Odd one: Mars, Venus, Moon, Jupiter, Saturn', options: ['Mars','Venus','Moon','Jupiter'], ans: 2 },
+      { text: 'Missing letter: B, E, H, K, ?', options: ['M','N','L','O'], ans: 1 },
+      { text: 'If + means ×, × means +, then 6 + 3 × 2 = ?', options: ['20','24','18','16'], ans: 0 },
+    ]},
+  ];
+}
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+let _modalCb = null;
+function confirmAction(title, msg, cb) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  _modalCb = cb;
+  document.getElementById('confirmModal').classList.add('open');
+  document.getElementById('modalConfirmBtn').onclick = () => { closeModal(); _modalCb?.(); };
+}
+function closeModal() { document.getElementById('confirmModal').classList.remove('open'); }
+
+function initParticles() {
+  const c = document.getElementById('particles');
+  if (!c) return;
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (6 + Math.random() * 12) + 's';
+    p.style.animationDelay = (-Math.random() * 15) + 's';
+    const sz = (1 + Math.random() * 2) + 'px';
+    p.style.width = p.style.height = sz;
+    c.appendChild(p);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  initDB();
+  initParticles();
+  showScreen('loginScreen');
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('loginScreen').classList.contains('active')) doLogin();
+      if (document.getElementById('adminLoginScreen').classList.contains('active')) doAdminLogin();
+    }
+  });
+});
+</script>
+
+</body>
+</html>
